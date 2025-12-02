@@ -1,0 +1,71 @@
+# DDoS Detection Configuration
+# RSK World - https://rskworld.in
+# Founder: Molla Samser | Designer & Tester: Rima Khatun
+
+# Model Configuration
+model:
+  type: "ensemble"  # Options: "random_forest", "svm", "neural_network", "ensemble"
+  save_path: "data/models/"
+  retrain_interval: 7  # days
+  
+# Feature Extraction
+features:
+  window_size: 60  # seconds
+  packet_features: true
+  flow_features: true
+  statistical_features: true
+  
+# Attack Detection Thresholds
+thresholds:
+  syn_flood:
+    packet_rate: 1000  # packets per second
+    connection_rate: 100  # connections per second
+  udp_flood:
+    packet_rate: 2000  # packets per second
+  http_flood:
+    request_rate: 500  # requests per second
+  icmp_flood:
+    packet_rate: 1000  # packets per second
+    
+# Alert System
+alerts:
+  enabled: true
+  email: "help@rskworld.in"
+  threshold: 0.85  # confidence threshold for alerts
+  cooldown: 300  # seconds between alerts
+  
+# Monitoring
+monitoring:
+  interface: "eth0"  # network interface
+  sample_rate: 1.0  # 1.0 = 100% of packets
+  buffer_size: 10000
+  
+# Performance
+performance:
+  batch_size: 32
+  num_workers: 4
+  use_gpu: false
+
+# Advanced Features
+advanced:
+  attack_analysis: true
+  severity_scoring: true
+  pattern_detection: true
+  attack_prediction: true
+  ip_reputation: true
+  report_generation: true
+  mitigation_recommendations: true
+  
+# API Server
+api:
+  enabled: true
+  port: 5001
+  host: "0.0.0.0"
+  
+# Report Generation
+reports:
+  output_directory: "data/reports"
+  formats: ["csv", "json", "html"]
+  auto_generate: false
+  generation_interval: 3600  # seconds
+

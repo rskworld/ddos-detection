@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DDoS Detection Dashboard - RSK World</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .stat-card {
+            border-left: 4px solid #007bff;
+            transition: transform 0.2s;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        .attack-alert {
+            border-left: 4px solid #dc3545;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        .footer {
+            background-color: #343a40;
+            color: white;
+            padding: 20px 0;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">
+                <i class="fas fa-shield-alt"></i> DDoS Detection System
+            </span>
+            <span class="text-light">RSK World - https://rskworld.in</span>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <h2>Real-time Traffic Monitoring</h2>
+                <p class="text-muted">Monitor and detect DDoS attacks in real-time</p>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <button id="startBtn" class="btn btn-success me-2">
+                    <i class="fas fa-play"></i> Start Monitoring
+                </button>
+                <button id="stopBtn" class="btn btn-danger" disabled>
+                    <i class="fas fa-stop"></i> Stop Monitoring
+                </button>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <h5 class="card-title">Total Packets</h5>
+                        <h2 id="totalPackets">0</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <h5 class="card-title">Detections</h5>
+                        <h2 id="totalDetections" class="text-danger">0</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <h5 class="card-title">Status</h5>
+                        <h5 id="status"><span class="badge bg-secondary">Stopped</span></h5>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <h5 class="card-title">Uptime</h5>
+                        <h5 id="uptime">0s</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Recent Detections</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="detectionsList">
+                            <p class="text-muted">No detections yet. Start monitoring to see results.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Attack Type Distribution</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="attackTypes">
+                            <p class="text-muted">No data available</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-danger text-white">
+                        <h5><i class="fas fa-exclamation-triangle"></i> Severity Distribution</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="severityDistribution">
+                            <p class="text-muted">No severity data available</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5><i class="fas fa-chart-line"></i> Attack Statistics</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="attackStats">
+                            <p class="text-muted">No statistics available</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-tools"></i> Quick Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <button class="btn btn-primary me-2" onclick="generateReport('html')">
+                            <i class="fas fa-file-alt"></i> Generate HTML Report
+                        </button>
+                        <button class="btn btn-success me-2" onclick="generateReport('csv')">
+                            <i class="fas fa-file-csv"></i> Generate CSV Report
+                        </button>
+                        <button class="btn btn-info me-2" onclick="generateReport('json')">
+                            <i class="fas fa-file-code"></i> Generate JSON Report
+                        </button>
+                        <button class="btn btn-warning" onclick="getMitigationRecommendations()">
+                            <i class="fas fa-shield-alt"></i> Get Mitigation Tips
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>DDoS Detection System</h5>
+                    <p>Machine learning system to detect and classify DDoS attacks in real-time network traffic.</p>
+                </div>
+                <div class="col-md-6">
+                    <h5>Contact Information</h5>
+                    <p>
+                        <strong>RSK World</strong><br>
+                        Founder: Molla Samser | Designer & Tester: Rima Khatun<br>
+                        Email: help@rskworld.in, support@rskworld.in<br>
+                        Phone: +91 93305 39277<br>
+                        Website: <a href="https://rskworld.in" class="text-light">https://rskworld.in</a>
+                    </p>
+                </div>
+            </div>
+            <hr class="bg-light">
+            <div class="text-center">
+                <p>&copy; 2025 RSK World. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let monitoring = false;
+        let updateInterval = null;
+
+        document.getElementById('startBtn').addEventListener('click', startMonitoring);
+        document.getElementById('stopBtn').addEventListener('click', stopMonitoring);
+
+        function startMonitoring() {
+            fetch('/api/start', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({interface: 'eth0'})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
+                monitoring = true;
+                document.getElementById('startBtn').disabled = true;
+                document.getElementById('stopBtn').disabled = false;
+                updateInterval = setInterval(updateDashboard, 2000);
+            });
+        }
+
+        function stopMonitoring() {
+            fetch('/api/stop', {method: 'POST'})
+            .then(response => response.json())
+            .then(data => {
+                monitoring = false;
+                document.getElementById('startBtn').disabled = false;
+                document.getElementById('stopBtn').disabled = true;
+                if (updateInterval) {
+                    clearInterval(updateInterval);
+                }
+            });
+        }
+
+        function updateDashboard() {
+            fetch('/api/statistics')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('totalPackets').textContent = data.total_packets || 0;
+                    document.getElementById('totalDetections').textContent = data.total_detections || 0;
+                    document.getElementById('status').innerHTML = data.is_monitoring 
+                        ? '<span class="badge bg-success">Running</span>'
+                        : '<span class="badge bg-secondary">Stopped</span>';
+                    
+                    if (data.uptime_seconds) {
+                        const hours = Math.floor(data.uptime_seconds / 3600);
+                        const minutes = Math.floor((data.uptime_seconds % 3600) / 60);
+                        const seconds = Math.floor(data.uptime_seconds % 60);
+                        document.getElementById('uptime').textContent = 
+                            `${hours}h ${minutes}m ${seconds}s`;
+                    }
+
+                    // Update attack types
+                    if (data.attack_types && Object.keys(data.attack_types).length > 0) {
+                        let html = '<ul class="list-group">';
+                        for (const [type, count] of Object.entries(data.attack_types)) {
+                            html += `<li class="list-group-item d-flex justify-content-between">
+                                <span>${type}</span>
+                                <span class="badge bg-danger">${count}</span>
+                            </li>`;
+                        }
+                        html += '</ul>';
+                        document.getElementById('attackTypes').innerHTML = html;
+                    }
+                });
+
+            fetch('/api/detections?limit=10')
+                .then(response => response.json())
+                .then(detections => {
+                    if (detections.length > 0) {
+                        let html = '<div class="table-responsive"><table class="table table-striped"><thead><tr><th>Time</th><th>Attack Type</th><th>Confidence</th></tr></thead><tbody>';
+                        detections.forEach(detection => {
+                            const time = new Date(detection.timestamp).toLocaleString();
+                            html += `<tr class="${detection.attack_type !== 'normal' ? 'table-danger' : ''}">
+                                <td>${time}</td>
+                                <td><strong>${detection.attack_type}</strong></td>
+                                <td>${(detection.confidence * 100).toFixed(2)}%</td>
+                            </tr>`;
+                        });
+                        html += '</tbody></table></div>';
+                        document.getElementById('detectionsList').innerHTML = html;
+                    }
+                });
+        }
+
+        function generateReport(format) {
+            fetch('/api/report', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({type: format, time_period: '24h'})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    alert(`Report generated successfully!\nPath: ${data.report_path}`);
+                } else {
+                    alert('Error generating report: ' + (data.error || 'Unknown error'));
+                }
+            })
+            .catch(error => {
+                alert('Error: ' + error.message);
+            });
+        }
+
+        function getMitigationRecommendations() {
+            // Get latest detection
+            fetch('/api/detections?limit=1')
+                .then(response => response.json())
+                .then(detections => {
+                    if (detections.length > 0) {
+                        const det = detections[0];
+                        const attackType = det.attack_type || 'syn_flood';
+                        const severity = det.severity_score || 50;
+                        
+                        fetch(`/api/mitigation/${attackType}?severity=${severity}`)
+                            .then(response => response.json())
+                            .then(data => {
+                                let html = '<h6>Recommendations:</h6><ul>';
+                                data.recommendations.forEach(rec => {
+                                    html += `<li><strong>${rec.priority}:</strong> ${rec.recommendation}</li>`;
+                                });
+                                html += '</ul>';
+                                
+                                if (data.quick_actions && data.quick_actions.length > 0) {
+                                    html += '<h6>Quick Actions (iptables):</h6><pre>';
+                                    data.quick_actions.forEach(cmd => {
+                                        html += cmd + '\n';
+                                    });
+                                    html += '</pre>';
+                                }
+                                
+                                document.getElementById('attackStats').innerHTML = html;
+                            });
+                    } else {
+                        alert('No recent detections found');
+                    }
+                });
+        }
+
+        function updateSeverityDistribution() {
+            fetch('/api/detections?limit=100')
+                .then(response => response.json())
+                .then(detections => {
+                    const severityLevels = {CRITICAL: 0, HIGH: 0, MEDIUM: 0, LOW: 0};
+                    detections.forEach(det => {
+                        const level = det.severity_level || 'LOW';
+                        if (severityLevels.hasOwnProperty(level)) {
+                            severityLevels[level]++;
+                        }
+                    });
+                    
+                    let html = '<ul class="list-group">';
+                    for (const [level, count] of Object.entries(severityLevels)) {
+                        const colorClass = level === 'CRITICAL' ? 'danger' : 
+                                         level === 'HIGH' ? 'warning' : 
+                                         level === 'MEDIUM' ? 'info' : 'success';
+                        html += `<li class="list-group-item d-flex justify-content-between">
+                            <span><span class="badge bg-${colorClass}">${level}</span></span>
+                            <span class="badge bg-secondary">${count}</span>
+                        </li>`;
+                    }
+                    html += '</ul>';
+                    document.getElementById('severityDistribution').innerHTML = html;
+                });
+        }
+
+        // Enhanced update function
+        function updateDashboard() {
+            fetch('/api/statistics')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('totalPackets').textContent = data.total_packets || 0;
+                    document.getElementById('totalDetections').textContent = data.total_detections || 0;
+                    document.getElementById('status').innerHTML = data.is_monitoring 
+                        ? '<span class="badge bg-success">Running</span>'
+                        : '<span class="badge bg-secondary">Stopped</span>';
+                    
+                    if (data.uptime_seconds) {
+                        const hours = Math.floor(data.uptime_seconds / 3600);
+                        const minutes = Math.floor((data.uptime_seconds % 3600) / 60);
+                        const seconds = Math.floor(data.uptime_seconds % 60);
+                        document.getElementById('uptime').textContent = 
+                            `${hours}h ${minutes}m ${seconds}s`;
+                    }
+
+                    // Update attack types
+                    if (data.attack_types && Object.keys(data.attack_types).length > 0) {
+                        let html = '<ul class="list-group">';
+                        for (const [type, count] of Object.entries(data.attack_types)) {
+                            html += `<li class="list-group-item d-flex justify-content-between">
+                                <span>${type}</span>
+                                <span class="badge bg-danger">${count}</span>
+                            </li>`;
+                        }
+                        html += '</ul>';
+                        document.getElementById('attackTypes').innerHTML = html;
+                    }
+
+                    // Update statistics
+                    if (data.avg_severity !== undefined) {
+                        let statsHtml = `<p><strong>Average Severity:</strong> ${data.avg_severity.toFixed(2)}</p>`;
+                        statsHtml += `<p><strong>Peak Severity:</strong> ${data.peak_severity || 0}</p>`;
+                        statsHtml += `<p><strong>Total Attacks (1h):</strong> ${data.total_attacks || 0}</p>`;
+                        document.getElementById('attackStats').innerHTML = statsHtml;
+                    }
+                });
+
+            fetch('/api/detections?limit=10')
+                .then(response => response.json())
+                .then(detections => {
+                    if (detections.length > 0) {
+                        let html = '<div class="table-responsive"><table class="table table-striped"><thead><tr><th>Time</th><th>Attack Type</th><th>Confidence</th><th>Severity</th></tr></thead><tbody>';
+                        detections.forEach(detection => {
+                            const time = new Date(detection.timestamp).toLocaleString();
+                            const severityLevel = detection.severity_level || 'LOW';
+                            const severityClass = severityLevel === 'CRITICAL' ? 'danger' : 
+                                                  severityLevel === 'HIGH' ? 'warning' : 
+                                                  severityLevel === 'MEDIUM' ? 'info' : 'success';
+                            html += `<tr class="${detection.attack_type !== 'normal' ? 'table-danger' : ''}">
+                                <td>${time}</td>
+                                <td><strong>${detection.attack_type}</strong></td>
+                                <td>${(detection.confidence * 100).toFixed(2)}%</td>
+                                <td><span class="badge bg-${severityClass}">${severityLevel} (${detection.severity_score?.toFixed(1) || 'N/A'})</span></td>
+                            </tr>`;
+                        });
+                        html += '</tbody></table></div>';
+                        document.getElementById('detectionsList').innerHTML = html;
+                    }
+                });
+
+            updateSeverityDistribution();
+        }
+
+        // Initial update
+        updateDashboard();
+        setInterval(updateDashboard, 5000); // Update every 5 seconds
+    </script>
+</body>
+</html>
+
